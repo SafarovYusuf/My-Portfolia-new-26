@@ -1,0 +1,850 @@
+<title>Yusuf Safarov</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Reem+Kufi:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ---------- theme init happens via inline script in body; tokens below ---------- */
+  :root{
+    --bg:#eef1ef;
+    --bg-elevated:#ffffff;
+    --bg-sunken:#e2e9e6;
+    --ink:#142226;
+    --ink-muted:#52666c;
+    --ink-faint:#8a9a9e;
+    --line:#c9d4d2;
+    --line-strong:#a7b9b6;
+    --accent:#0d7490;
+    --accent-ink:#ffffff;
+    --accent-soft:rgba(13,116,144,0.09);
+    --gold:#a8781f;
+    --shadow:rgba(20,34,38,0.10);
+
+    --font-display:'Unbounded','Reem Kufi',system-ui,sans-serif;
+    --font-body:'Manrope','Cairo',system-ui,sans-serif;
+    --font-mono:'Space Mono','Cairo',ui-monospace,monospace;
+
+    --fs-2xs:.6875rem; --fs-xs:.75rem; --fs-sm:.875rem; --fs-base:1rem;
+    --fs-md:1.125rem; --fs-lg:1.375rem; --fs-xl:1.75rem; --fs-2xl:2.25rem;
+    --fs-3xl:2.75rem; --fs-hero:clamp(2.6rem,7vw,5.2rem);
+
+    --sp-1:.25rem; --sp-2:.5rem; --sp-3:.75rem; --sp-4:1rem; --sp-5:1.5rem;
+    --sp-6:2rem; --sp-7:3rem; --sp-8:4rem; --sp-9:6rem; --sp-10:8.5rem;
+
+    --radius:3px;
+    --container:1180px;
+    --dur:220ms;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1415; --bg-elevated:#101b1d; --bg-sunken:#0d1719;
+      --ink:#e8f1f0; --ink-muted:#9db2b2; --ink-faint:#5c7274;
+      --line:#233436; --line-strong:#324a4c;
+      --accent:#5cc3dc; --accent-ink:#06161a; --accent-soft:rgba(92,195,220,0.13);
+      --gold:#dcb15f; --shadow:rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b1415; --bg-elevated:#101b1d; --bg-sunken:#0d1719;
+    --ink:#e8f1f0; --ink-muted:#9db2b2; --ink-faint:#5c7274;
+    --line:#233436; --line-strong:#324a4c;
+    --accent:#5cc3dc; --accent-ink:#06161a; --accent-soft:rgba(92,195,220,0.13);
+    --gold:#dcb15f; --shadow:rgba(0,0,0,0.45);
+  }
+  :root[dir="rtl"]{
+    --font-display:'Reem Kufi','Unbounded',system-ui,sans-serif;
+    --font-body:'Cairo','Manrope',system-ui,sans-serif;
+    --font-mono:'Space Mono','Cairo',ui-monospace,monospace;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+  }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body); font-size:var(--fs-base); line-height:1.6;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  h1,h2,h3{ font-family:var(--font-display); text-wrap:balance; margin:0; color:var(--ink); }
+  p{ margin:0; }
+  ul{ margin:0; padding:0; list-style:none; }
+  a{ color:inherit; text-decoration:none; }
+  img,svg{ display:block; max-width:100%; }
+  ::selection{ background:var(--accent); color:var(--accent-ink); }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+  .skip-link{
+    position:fixed; top:-100px; inset-inline-start:var(--sp-4); z-index:500;
+    background:var(--accent); color:var(--accent-ink); padding:var(--sp-2) var(--sp-4);
+    font-family:var(--font-mono); font-size:var(--fs-xs); border-radius:var(--radius);
+    transition:top var(--dur);
+  }
+  .skip-link:focus{ top:var(--sp-4); }
+
+  .mono{ font-family:var(--font-mono); }
+  .num{ direction:ltr; unicode-bidi:isolate; }
+
+  /* ---------- backdrop texture ---------- */
+  .grid-bg{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:46px 46px;
+    opacity:.45;
+  }
+  .corner{ position:fixed; width:16px; height:16px; border-color:var(--line-strong); z-index:60; pointer-events:none; }
+  .corner.tl{ top:10px; left:10px; border-top:1.5px solid; border-left:1.5px solid; }
+  .corner.tr{ top:10px; right:10px; border-top:1.5px solid; border-right:1.5px solid; }
+  .corner.bl{ bottom:10px; left:10px; border-bottom:1.5px solid; border-left:1.5px solid; }
+  .corner.br{ bottom:10px; right:10px; border-bottom:1.5px solid; border-right:1.5px solid; }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between; gap:var(--sp-4);
+    padding:var(--sp-3) clamp(var(--sp-4),4vw,var(--sp-8));
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    display:flex; align-items:center; justify-content:center;
+    width:38px; height:38px; border:1.5px solid var(--line-strong); border-radius:var(--radius);
+    font-family:var(--font-mono); font-weight:700; font-size:var(--fs-sm); color:var(--accent);
+    flex-shrink:0;
+  }
+  .nav-links{ display:flex; gap:var(--sp-6); }
+  .nav-links a{
+    font-size:var(--fs-sm); font-weight:600; color:var(--ink-muted);
+    text-transform:uppercase; letter-spacing:.04em; position:relative; padding-block:var(--sp-1);
+    transition:color var(--dur);
+  }
+  :root[dir="rtl"] .nav-links a{ text-transform:none; letter-spacing:0; }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; right:0; bottom:-2px; height:1.5px;
+    background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform var(--dur);
+  }
+  .nav-links a:hover, .nav-links a.active{ color:var(--ink); }
+  .nav-links a:hover::after, .nav-links a.active::after{ transform:scaleX(1); }
+
+  .controls{ display:flex; align-items:center; gap:var(--sp-3); }
+  .lang-switch{ display:flex; border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden; }
+  .lang-btn{
+    font-family:var(--font-mono); font-size:var(--fs-2xs); font-weight:700; letter-spacing:.03em;
+    padding:var(--sp-2) var(--sp-3); background:transparent; border:none; color:var(--ink-muted);
+    cursor:pointer; border-inline-start:1px solid var(--line); transition:background var(--dur), color var(--dur);
+  }
+  .lang-btn:first-child{ border-inline-start:none; }
+  .lang-btn:hover{ color:var(--ink); background:var(--bg-sunken); }
+  .lang-btn.active{ background:var(--accent); color:var(--accent-ink); }
+
+  .icon-btn{
+    display:flex; align-items:center; justify-content:center; width:38px; height:38px;
+    border:1.5px solid var(--line-strong); border-radius:var(--radius); background:transparent;
+    color:var(--ink); cursor:pointer; transition:border-color var(--dur), background var(--dur);
+  }
+  .icon-btn:hover{ border-color:var(--accent); }
+  .icon-btn svg{ width:17px; height:17px; }
+  .icon-sun{ display:none; }
+  :root[data-theme="dark"] .icon-sun{ display:block; }
+  :root[data-theme="dark"] .icon-moon{ display:none; }
+  .menu-toggle{ display:none; }
+
+  /* ---------- mobile nav ---------- */
+  .mobile-nav{
+    position:fixed; inset:0; z-index:90; background:var(--bg);
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:var(--sp-6);
+    padding:var(--sp-8) clamp(var(--sp-5),8vw,var(--sp-9));
+    transform:translateY(-100%); transition:transform var(--dur) ease;
+  }
+  .mobile-nav.open{ transform:translateY(0); }
+  .mobile-nav a{ font-family:var(--font-display); font-size:var(--fs-2xl); font-weight:600; color:var(--ink); }
+
+  @media (max-width:860px){
+    .nav-links{ display:none; }
+    .menu-toggle{ display:flex; }
+  }
+
+  /* ---------- layout shells ---------- */
+  main{ position:relative; z-index:1; }
+  .sheet{
+    max-width:var(--container); margin-inline:auto;
+    padding:var(--sp-9) clamp(var(--sp-4),5vw,var(--sp-8));
+    border-bottom:1px solid var(--line);
+    opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;
+  }
+  .sheet.is-visible{ opacity:1; transform:translateY(0); }
+  .sheet-head{ display:flex; align-items:baseline; gap:var(--sp-3); margin-bottom:var(--sp-7); }
+  .sheet-head .num{ font-family:var(--font-mono); font-size:var(--fs-sm); color:var(--accent); font-weight:700; }
+  .sheet-head .label{ font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; }
+  :root[dir="rtl"] .sheet-head .label{ text-transform:none; letter-spacing:0; }
+  .sheet h2{ font-size:var(--fs-2xl); font-weight:700; margin-top:var(--sp-2); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding-top:var(--sp-8); border-bottom:1px solid var(--line); position:relative; overflow:hidden; }
+  .hero-canvas{ position:absolute; inset:0; z-index:0; opacity:.55; pointer-events:none; }
+  .hero-inner{ position:relative; z-index:1; display:grid; gap:var(--sp-8); grid-template-columns:1fr; }
+  @media (min-width:900px){ .hero-inner{ grid-template-columns:1.35fr 1fr; align-items:end; } }
+  .hero-eyebrow{ display:flex; align-items:center; gap:var(--sp-2); font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--accent); text-transform:uppercase; letter-spacing:.08em; margin-bottom:var(--sp-5); }
+  :root[dir="rtl"] .hero-eyebrow{ text-transform:none; letter-spacing:0; }
+  .hero-eyebrow .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); }
+  .hero-name{ font-family:var(--font-display); font-weight:800; font-size:var(--fs-hero); line-height:1.02; letter-spacing:-.01em; }
+  .hero-role{ font-size:var(--fs-lg); font-weight:600; color:var(--ink-muted); margin-top:var(--sp-4); }
+  .hero-tagline{ max-width:52ch; margin-top:var(--sp-4); color:var(--ink-muted); font-size:var(--fs-md); }
+  .hero-ctas{ display:flex; flex-wrap:wrap; gap:var(--sp-3); margin-top:var(--sp-6); }
+  .btn{
+    font-family:var(--font-body); font-weight:700; font-size:var(--fs-sm); padding:var(--sp-3) var(--sp-5);
+    border-radius:var(--radius); cursor:pointer; transition:transform var(--dur), background var(--dur), color var(--dur), border-color var(--dur);
+    display:inline-flex; align-items:center; gap:var(--sp-2); border:1.5px solid transparent;
+  }
+  .btn-primary{ background:var(--accent); color:var(--accent-ink); }
+  .btn-primary:hover{ transform:translateY(-2px); }
+  .btn-ghost{ border-color:var(--line-strong); color:var(--ink); }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  .title-block{
+    border:1px solid var(--line-strong); border-radius:var(--radius); background:var(--bg-elevated);
+    box-shadow:0 1px 0 var(--shadow);
+  }
+  .tb-field{ display:flex; flex-direction:column; gap:var(--sp-1); padding:var(--sp-4) var(--sp-5); border-bottom:1px solid var(--line); }
+  .tb-field:last-child{ border-bottom:none; }
+  .tb-label{ font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; }
+  :root[dir="rtl"] .tb-label{ text-transform:none; letter-spacing:0; }
+  .tb-value{ font-size:var(--fs-sm); font-weight:600; }
+
+  .social-row{ display:flex; gap:var(--sp-3); margin-top:var(--sp-5); }
+  .social-row a{ display:flex; align-items:center; justify-content:center; width:36px; height:36px; border:1.5px solid var(--line-strong); border-radius:var(--radius); transition:border-color var(--dur), color var(--dur); color:var(--ink-muted); }
+  .social-row a:hover{ border-color:var(--accent); color:var(--accent); }
+  .social-row svg{ width:16px; height:16px; }
+
+  .scroll-note{ position:absolute; bottom:var(--sp-5); left:clamp(var(--sp-4),5vw,var(--sp-8)); display:flex; align-items:center; gap:var(--sp-2); font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--ink-faint); text-transform:uppercase; letter-spacing:.1em; z-index:1; }
+  :root[dir="rtl"] .scroll-note{ left:auto; right:clamp(var(--sp-4),5vw,var(--sp-8)); text-transform:none; letter-spacing:0; }
+  .scroll-note .bar{ width:1px; height:22px; background:var(--line-strong); position:relative; overflow:hidden; }
+  .scroll-note .bar::after{ content:""; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--accent); animation:scrollbar 1.8s ease-in-out infinite; }
+  @keyframes scrollbar{ 0%{ top:-100%; } 50%{ top:0; } 100%{ top:100%; } }
+
+  /* ---------- about ---------- */
+  .about-body{ max-width:70ch; font-size:var(--fs-md); color:var(--ink-muted); }
+
+  /* ---------- stack ---------- */
+  .stack-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .stack-card{ background:var(--bg-elevated); padding:var(--sp-5); }
+  .stack-card h3{ font-size:var(--fs-base); font-weight:700; color:var(--accent); margin-bottom:var(--sp-3); }
+  .stack-card li{ font-size:var(--fs-sm); color:var(--ink-muted); padding-block:var(--sp-1); border-top:1px dashed var(--line); }
+  .stack-card li:first-child{ border-top:none; }
+
+  /* ---------- timeline ---------- */
+  .tl-list{ display:flex; flex-direction:column; }
+  .tl-item{ display:grid; grid-template-columns:1fr; gap:var(--sp-2); padding-block:var(--sp-6); border-top:1px solid var(--line); position:relative; }
+  .tl-item:first-child{ border-top:none; }
+  @media (min-width:700px){ .tl-item{ grid-template-columns:200px 1fr; gap:var(--sp-6); } }
+  .tl-date{ color:var(--accent); font-size:var(--fs-xs); }
+  .tl-role{ font-size:var(--fs-lg); font-weight:700; font-family:var(--font-display); }
+  .tl-org{ color:var(--ink-faint); font-size:var(--fs-sm); margin-top:var(--sp-1); }
+  .tl-desc{ color:var(--ink-muted); margin-top:var(--sp-3); max-width:60ch; }
+
+  /* ---------- projects ---------- */
+  .projects-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:var(--sp-5); }
+  .project-card{
+    border:1px solid var(--line-strong); border-radius:var(--radius); padding:var(--sp-5);
+    background:var(--bg-elevated); display:flex; flex-direction:column; gap:var(--sp-3);
+    transition:transform var(--dur), border-color var(--dur), box-shadow var(--dur);
+  }
+  .project-card:hover{ transform:translateY(-3px); border-color:var(--accent); box-shadow:0 8px 22px var(--shadow); }
+  .tag{ align-self:flex-start; font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--gold); border:1px solid var(--gold); border-radius:2px; padding:2px var(--sp-2); text-transform:uppercase; letter-spacing:.06em; }
+  :root[dir="rtl"] .tag{ text-transform:none; letter-spacing:0; }
+  .project-card h3{ font-size:var(--fs-md); font-weight:700; }
+  .project-card p{ color:var(--ink-muted); font-size:var(--fs-sm); flex-grow:1; }
+  .stack-tags{ display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+  .stack-tags span{ font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--ink-faint); background:var(--bg-sunken); padding:2px var(--sp-2); border-radius:2px; }
+  .live-link{ font-weight:700; font-size:var(--fs-sm); color:var(--accent); display:inline-flex; gap:var(--sp-1); margin-top:var(--sp-1); }
+  .live-link:hover{ text-decoration:underline; }
+
+  /* ---------- education ---------- */
+  .edu-list{ display:flex; flex-direction:column; }
+  .edu-item{ display:grid; grid-template-columns:1fr; gap:var(--sp-2); padding-block:var(--sp-5); border-top:1px solid var(--line); }
+  .edu-item:first-child{ border-top:none; }
+  @media (min-width:700px){ .edu-item{ grid-template-columns:160px 1fr; gap:var(--sp-6); } }
+  .edu-date{ color:var(--accent); font-size:var(--fs-xs); }
+  .edu-item h3{ font-size:var(--fs-md); font-weight:700; }
+  .edu-item p{ color:var(--ink-faint); font-size:var(--fs-sm); margin-top:var(--sp-1); }
+
+  /* ---------- contact ---------- */
+  .contact-top{ display:flex; flex-direction:column; gap:var(--sp-3); margin-bottom:var(--sp-7); max-width:60ch; }
+  .contact-desc{ color:var(--ink-muted); font-size:var(--fs-md); }
+  .contact-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .contact-field{ display:flex; flex-direction:column; gap:var(--sp-1); padding:var(--sp-5); background:var(--bg-elevated); transition:background var(--dur); position:relative; }
+  .contact-field:hover{ background:var(--accent-soft); }
+  .contact-field .tb-label{ color:var(--ink-faint); }
+  .contact-field .tb-value{ color:var(--ink); word-break:break-word; }
+  .toast{
+    position:fixed; bottom:var(--sp-6); left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--bg); font-family:var(--font-mono); font-size:var(--fs-xs);
+    padding:var(--sp-3) var(--sp-5); border-radius:var(--radius); opacity:0; pointer-events:none;
+    transition:opacity var(--dur), transform var(--dur); z-index:200;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- footer ---------- */
+  footer{ max-width:var(--container); margin-inline:auto; padding:var(--sp-6) clamp(var(--sp-4),5vw,var(--sp-8)) var(--sp-8); display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--sp-3); }
+  footer p{ font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--ink-faint); }
+
+  .back-top{
+    position:fixed; bottom:var(--sp-5); right:var(--sp-5); z-index:80;
+    display:flex; align-items:center; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3);
+    background:var(--bg-elevated); border:1.5px solid var(--line-strong); border-radius:var(--radius);
+    font-family:var(--font-mono); font-size:var(--fs-2xs); text-transform:uppercase; letter-spacing:.05em;
+    opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity var(--dur), transform var(--dur), visibility var(--dur);
+    cursor:pointer;
+  }
+  :root[dir="rtl"] .back-top{ right:auto; left:var(--sp-5); text-transform:none; letter-spacing:0; }
+  .back-top.show{ opacity:1; visibility:visible; transform:translateY(0); }
+</style>
+
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="corner tl" aria-hidden="true"></div>
+<div class="corner tr" aria-hidden="true"></div>
+<div class="corner bl" aria-hidden="true"></div>
+<div class="corner br" aria-hidden="true"></div>
+
+<script>
+  (function(){
+    try{
+      var t = localStorage.getItem('sy-theme');
+      var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', t || (sysDark ? 'dark':'light'));
+      var l = localStorage.getItem('sy-lang') || 'uz';
+      document.documentElement.setAttribute('lang', l);
+      document.documentElement.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+    }catch(e){
+      document.documentElement.setAttribute('data-theme','light');
+    }
+  })();
+</script>
+
+<a class="skip-link" id="skipLink" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Yusuf Safarov">SY</a>
+  <nav class="nav-links" id="navLinks"></nav>
+  <div class="controls">
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+      <button class="lang-btn" data-lang="en" title="English">EN</button>
+      <button class="lang-btn" data-lang="uz" title="O'zbekcha">UZ</button>
+      <button class="lang-btn" data-lang="ru" title="Русский">RU</button>
+      <button class="lang-btn" data-lang="ar" title="العربية">AR</button>
+    </div>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
+    </button>
+    <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobileNav"></nav>
+
+<main id="main">
+  <section class="hero" id="top">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="sheet" style="border-bottom:none;padding-bottom:var(--sp-10);">
+      <div class="hero-eyebrow"><span class="dot"></span><span class="num">00</span><span id="heroLabel">Profile</span></div>
+      <div class="hero-inner">
+        <div>
+          <h1 class="hero-name">Safarov Yusuf</h1>
+          <p class="hero-role" id="heroRole">Frontend Developer</p>
+          <p class="hero-tagline" id="heroTagline"></p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#projects" id="ctaPrimary"></a>
+            <a class="btn btn-ghost" href="#contact" id="ctaSecondary"></a>
+          </div>
+          <div class="social-row">
+            <a href="https://github.com/SafarovYusuf" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.29 9.29 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+            </a>
+            <a href="https://linkedin.com/in/yusuf-yusuf-uz" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.5H3.56V20.4h3.38V8.5ZM5.25 3.6a1.96 1.96 0 1 0 0 3.92 1.96 1.96 0 0 0 0-3.92ZM20.44 20.4h-3.37v-6.24c0-1.49-.03-3.4-2.07-3.4-2.08 0-2.4 1.62-2.4 3.3v6.34H9.24V8.5h3.24v1.63h.05c.45-.86 1.56-1.77 3.2-1.77 3.43 0 4.06 2.26 4.06 5.2v6.84Z"/></svg>
+            </a>
+            <a href="https://t.me/Safarov_000" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="m21.9 4.6-3.1 15.1c-.24 1.05-.86 1.3-1.75.81l-4.83-3.56-2.33 2.24c-.26.26-.48.48-.97.48l.35-4.94 8.98-8.12c.39-.35-.09-.55-.6-.2L6.7 12.86l-4.86-1.52c-1.05-.33-1.07-1.05.22-1.55L20.56 3.36c.88-.32 1.65.21 1.34 1.24Z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="title-block" id="heroFields"></div>
+      </div>
+    </div>
+    <div class="scroll-note"><span id="scrollLabel">Scroll</span><span class="bar"></span></div>
+  </section>
+
+  <section class="sheet" id="about">
+    <div class="sheet-head"><span class="num">01</span><span class="label" id="aboutLabel">About</span></div>
+    <h2 id="aboutTitle"></h2>
+    <p class="about-body" id="aboutBody" style="margin-top:var(--sp-6);"></p>
+  </section>
+
+  <section class="sheet" id="stack">
+    <div class="sheet-head"><span class="num">02</span><span class="label" id="stackLabel">Capabilities</span></div>
+    <h2 id="stackTitle"></h2>
+    <div class="stack-grid" id="stackGrid" style="margin-top:var(--sp-7);"></div>
+  </section>
+
+  <section class="sheet" id="timeline">
+    <div class="sheet-head"><span class="num">03</span><span class="label" id="timelineLabel">Experience</span></div>
+    <h2 id="timelineTitle"></h2>
+    <div class="tl-list" id="timelineList" style="margin-top:var(--sp-4);"></div>
+  </section>
+
+  <section class="sheet" id="projects">
+    <div class="sheet-head"><span class="num">04</span><span class="label" id="projectsLabel">Selected Work</span></div>
+    <h2 id="projectsTitle"></h2>
+    <div class="projects-grid" id="projectsGrid" style="margin-top:var(--sp-7);"></div>
+  </section>
+
+  <section class="sheet" id="education">
+    <div class="sheet-head"><span class="num">05</span><span class="label" id="educationLabel">Education</span></div>
+    <h2 id="educationTitle"></h2>
+    <div class="edu-list" id="educationList" style="margin-top:var(--sp-4);"></div>
+  </section>
+
+  <section class="sheet" id="contact" style="border-bottom:none;">
+    <div class="sheet-head"><span class="num">06</span><span class="label" id="contactLabel">Contact</span></div>
+    <div class="contact-top">
+      <h2 id="contactTitle"></h2>
+      <p class="contact-desc" id="contactDesc"></p>
+    </div>
+    <div class="contact-grid" id="contactFields"></div>
+  </section>
+</main>
+
+<footer>
+  <p id="footerText"></p>
+  <p class="mono">&copy; <span id="year"></span></p>
+</footer>
+
+<button class="back-top" id="backTop"><span id="backTopLabel">Top</span> ↑</button>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ================= content ================= */
+  var content = {
+    en: {
+      meta:{ title:"Yusuf Safarov" },
+      nav:{ about:"About", stack:"Stack", timeline:"Timeline", projects:"Projects", education:"Education", contact:"Contact" },
+      hero:{
+        label:"Profile", role:"Frontend Developer",
+        tagline:"Turning ideas into fast, production-ready web apps with React and Node.",
+        ctaPrimary:"See the work", ctaSecondary:"Get in touch",
+        fields:[
+          {label:"Location", value:"Tashkent, Uzbekistan"},
+          {label:"Status", value:"Available for freelance work"},
+          {label:"Stack", value:"React · Node.js · MongoDB"},
+          {label:"Shipped", value:"5 production apps"}
+        ]
+      },
+      about:{ title:"About", body:"I'm a frontend developer who has independently built and deployed five full production applications with React.js and Node.js — including a school website, a social platform, and a car-listing marketplace. I'm currently studying Information Systems and Technology (evening program) at the National University of Uzbekistan, and completed a React.js course at Mohirdev. I have hands-on experience with MERN-stack integration and server setup (Linux, Nginx, PM2)." },
+      stack:{ title:"Stack", categories:[
+        {name:"Frontend", items:["HTML","CSS3","JavaScript","TypeScript","React.js","Tailwind CSS","Bootstrap"]},
+        {name:"Backend", items:["Node.js","Express.js","REST API"]},
+        {name:"Database", items:["MongoDB","MongoDB Atlas"]},
+        {name:"Tools & DevOps", items:["Git / GitHub","VS Code","Postman","Swagger","Figma","Linux Server","PM2","Nginx"]},
+        {name:"Languages", items:["Uzbek — native","English — B1 (intermediate)","Russian — A2 (elementary)"]}
+      ]},
+      timeline:{ title:"Experience", items:[
+        {date:"May 2026 — Present", role:"Frontend Developer (Freelance)", org:"Independent projects · Tashkent", desc:"Independently built and deployed 5 full-featured MERN applications to production."},
+        {date:"Sep 2024 — Dec 2024", role:"IT Teacher", org:"Private school · Tashkent", desc:"Taught computer literacy, HTML/CSS/JS, and logical problem-solving to students."},
+        {date:"May 2023 — Sep 2023", role:"Operator", org:"Yandex Taxi · Tashkent", desc:"Handled driver and passenger communications in a high-volume support environment."}
+      ]},
+      projects:{ title:"Selected Work", items:[
+        {tag:"Institutional site", name:"School Website", desc:"School website with JWT authentication and a full admin CRUD panel.", stack:["React","TypeScript","Node.js","MongoDB","JWT"], url:"https://16.maktab16.uz"},
+        {tag:"Social platform", name:"Social & Blog Platform", desc:"Social/blog platform with registration, posts, and comment threads.", stack:["React","Vite","Tailwind CSS","Node.js","MongoDB Atlas"], url:"https://baza.maktab16.uz"},
+        {tag:"Marketplace", name:"Car Marketplace", desc:"Car-listing marketplace with search, filtering, and sorting.", stack:["React","Node.js","Express","MongoDB"], url:"https://carpro.maktab16.uz"},
+        {tag:"Utility", name:"Weather App", desc:"Weather app built on the Open-Meteo API.", stack:["React","Bootstrap","Open-Meteo API"], url:"https://weather-uz-foryou.netlify.app"},
+        {tag:"Utility", name:"Prayer Times App", desc:"Prayer-times app built on the Aladhan API.", stack:["React","Aladhan API"], url:"https://nomoz-vaqtlar.netlify.app"}
+      ]},
+      education:{ title:"Education", items:[
+        {date:"2021 — 2028", degree:"BSc, Information Systems & Technology (Evening)", org:"National University of Uzbekistan"},
+        {date:"Completed", degree:"React.js Course", org:"Mohirdev · Online"}
+      ]},
+      contact:{ title:"Contact", desc:"Have a project in mind or an opening on your team? I'd like to hear about it.", fields:[
+        {label:"Email", value:"safarovyusuf2003@gmail.com", href:"mailto:safarovyusuf2003@gmail.com"},
+        {label:"Phone", value:"+998 99 289 67 44", href:"tel:+998992896744"},
+        {label:"Telegram", value:"@Safarov_000", href:"https://t.me/Safarov_000"},
+        {label:"GitHub", value:"github.com/SafarovYusuf", href:"https://github.com/SafarovYusuf"},
+        {label:"LinkedIn", value:"linkedin.com/in/yusuf-yusuf-uz", href:"https://linkedin.com/in/yusuf-yusuf-uz"}
+      ]},
+      footer:"Designed & built by Yusuf Safarov · Tashkent, Uzbekistan",
+      misc:{ menu:"Menu", theme:"Toggle theme", skip:"Skip to content", scroll:"Scroll", viewLive:"View live ↗", copied:"Copied to clipboard", top:"Top" }
+    },
+    uz: {
+      meta:{ title:"Yusuf Safarov" },
+      nav:{ about:"Men haqimda", stack:"Ko'nikmalar", timeline:"Tajriba", projects:"Loyihalar", education:"Ta'lim", contact:"Aloqa" },
+      hero:{
+        label:"Profil", role:"Frontend dasturchi",
+        tagline:"G'oyalarni React va Node yordamida tezkor, production-ready veb-ilovalarga aylantiraman.",
+        ctaPrimary:"Loyihalarni ko'rish", ctaSecondary:"Bog'lanish",
+        fields:[
+          {label:"Manzil", value:"Toshkent, O'zbekiston"},
+          {label:"Holat", value:"Frilanser ishlarga ochiq"},
+          {label:"Stack", value:"React · Node.js · MongoDB"},
+          {label:"Loyihalar", value:"5 ta production ilova"}
+        ]
+      },
+      about:{ title:"Men haqimda", body:"React.js va Node.js texnologiyalari asosida 5 ta to'liq funksional loyihani — maktab rasmiy sayti, ijtimoiy tarmoq platformasi va avtomobil e'lonlari sayti kabi — mustaqil ishlab chiqib, production muhitiga deploy qilganman. Hozirda O'zbekiston Milliy universitetida Axborot tizimlari va texnologiyalari yo'nalishida (kechki bo'lim) tahsil olaman va Mohirdev platformasida React.js kursini tugatganman. MERN stack asosida frontend-backend integratsiyasi va server konfiguratsiyasi (Linux, Nginx, PM2) bo'yicha amaliy tajribaga egaman." },
+      stack:{ title:"Ko'nikmalar", categories:[
+        {name:"Frontend", items:["HTML","CSS3","JavaScript","TypeScript","React.js","Tailwind CSS","Bootstrap"]},
+        {name:"Backend", items:["Node.js","Express.js","REST API"]},
+        {name:"Ma'lumotlar bazasi", items:["MongoDB","MongoDB Atlas"]},
+        {name:"Vositalar / DevOps", items:["Git / GitHub","VS Code","Postman","Swagger","Figma","Linux Server","PM2","Nginx"]},
+        {name:"Tillar", items:["O'zbek tili — ona tili","Ingliz tili — B1 (o'rta)","Rus tili — A2 (boshlang'ich)"]}
+      ]},
+      timeline:{ title:"Ish tajribasi", items:[
+        {date:"May 2026 — hozirgacha", role:"Frontend dasturchi (frilanser)", org:"Shaxsiy loyihalar · Toshkent", desc:"5 ta to'liq funksional MERN ilovasini mustaqil ishlab chiqib, production muhitiga deploy qildim."},
+        {date:"Sentabr 2024 — Dekabr 2024", role:"Informatika o'qituvchisi", org:"Xususiy maktab · Toshkent", desc:"O'quvchilarga kompyuter savodxonligi, HTML/CSS/JS va mantiqiy fikrlashni o'rgatdim."},
+        {date:"May 2023 — Sentabr 2023", role:"Operator", org:"Yandex Taxi · Toshkent", desc:"Haydovchilar va yo'lovchilar bilan yuqori intensivlikdagi muhitda muloqotni olib bordim."}
+      ]},
+      projects:{ title:"Loyihalar", items:[
+        {tag:"Institutsional sayt", name:"Maktab rasmiy sayti", desc:"JWT autentifikatsiya va to'liq admin CRUD panelga ega maktab sayti.", stack:["React","TypeScript","Node.js","MongoDB","JWT"], url:"https://16.maktab16.uz"},
+        {tag:"Ijtimoiy platforma", name:"Ijtimoiy tarmoq / blog", desc:"Ro'yxatdan o'tish, post va izohlar CRUD funksiyali platforma.", stack:["React","Vite","Tailwind CSS","Node.js","MongoDB Atlas"], url:"https://baza.maktab16.uz"},
+        {tag:"Bozor / E'lonlar", name:"Avtomobil e'lonlari", desc:"Qidiruv, filtrlash va saralash funksiyali avtomobil platformasi.", stack:["React","Node.js","Express","MongoDB"], url:"https://carpro.maktab16.uz"},
+        {tag:"Utilita", name:"Ob-havo ilovasi", desc:"Open-Meteo API asosidagi ob-havo ilovasi.", stack:["React","Bootstrap","Open-Meteo API"], url:"https://weather-uz-foryou.netlify.app"},
+        {tag:"Utilita", name:"Namoz vaqtlari ilovasi", desc:"Aladhan API asosidagi namoz vaqtlari ilovasi.", stack:["React","Aladhan API"], url:"https://nomoz-vaqtlar.netlify.app"}
+      ]},
+      education:{ title:"Ta'lim", items:[
+        {date:"2021 — 2028", degree:"Bakalavr, Axborot tizimlari va texnologiyalari (kechki)", org:"O'zbekiston Milliy universiteti"},
+        {date:"Tugallangan", degree:"React.js kursi", org:"Mohirdev · Onlayn"}
+      ]},
+      contact:{ title:"Aloqa", desc:"Loyihangiz bormi yoki jamoangizda o'rin bo'lsa — yozing, gaplashamiz.", fields:[
+        {label:"Email", value:"safarovyusuf2003@gmail.com", href:"mailto:safarovyusuf2003@gmail.com"},
+        {label:"Telefon", value:"+998 99 289 67 44", href:"tel:+998992896744"},
+        {label:"Telegram", value:"@Safarov_000", href:"https://t.me/Safarov_000"},
+        {label:"GitHub", value:"github.com/SafarovYusuf", href:"https://github.com/SafarovYusuf"},
+        {label:"LinkedIn", value:"linkedin.com/in/yusuf-yusuf-uz", href:"https://linkedin.com/in/yusuf-yusuf-uz"}
+      ]},
+      footer:"Yusuf Safarov tomonidan yaratilgan · Toshkent, O'zbekiston",
+      misc:{ menu:"Menyu", theme:"Rejimni almashtirish", skip:"Asosiy qismga o'tish", scroll:"Pastga", viewLive:"Ko'rish ↗", copied:"Nusxa olindi", top:"Tepaga" }
+    },
+    ru: {
+      meta:{ title:"Юсуф Сафаров" },
+      nav:{ about:"Обо мне", stack:"Навыки", timeline:"Опыт", projects:"Проекты", education:"Образование", contact:"Контакты" },
+      hero:{
+        label:"Профиль", role:"Frontend-разработчик",
+        tagline:"Превращаю идеи в быстрые, готовые к продакшену веб-приложения на React и Node.",
+        ctaPrimary:"Смотреть проекты", ctaSecondary:"Связаться",
+        fields:[
+          {label:"Локация", value:"Ташкент, Узбекистан"},
+          {label:"Статус", value:"Открыт для фриланса"},
+          {label:"Stack", value:"React · Node.js · MongoDB"},
+          {label:"Реализовано", value:"5 продакшн-приложений"}
+        ]
+      },
+      about:{ title:"Обо мне", body:"Я frontend-разработчик, самостоятельно создавший и развернувший пять полноценных production-приложений на React.js и Node.js — включая сайт школы, социальную платформу и площадку объявлений об автомобилях. Учусь на факультете информационных систем и технологий (вечернее отделение) в Национальном университете Узбекистана, прошёл курс React.js на платформе Mohirdev. Имею практический опыт интеграции MERN-стека и настройки серверов (Linux, Nginx, PM2)." },
+      stack:{ title:"Навыки", categories:[
+        {name:"Frontend", items:["HTML","CSS3","JavaScript","TypeScript","React.js","Tailwind CSS","Bootstrap"]},
+        {name:"Backend", items:["Node.js","Express.js","REST API"]},
+        {name:"База данных", items:["MongoDB","MongoDB Atlas"]},
+        {name:"Инструменты / DevOps", items:["Git / GitHub","VS Code","Postman","Swagger","Figma","Linux Server","PM2","Nginx"]},
+        {name:"Языки", items:["Узбекский — родной","Английский — B1 (средний)","Русский — A2 (начальный)"]}
+      ]},
+      timeline:{ title:"Опыт работы", items:[
+        {date:"Май 2026 — настоящее время", role:"Frontend-разработчик (фриланс)", org:"Личные проекты · Ташкент", desc:"Самостоятельно разработал и развернул в production 5 полнофункциональных MERN-приложений."},
+        {date:"Сентябрь 2024 — Декабрь 2024", role:"Учитель информатики", org:"Частная школа · Ташкент", desc:"Обучал учеников компьютерной грамотности, HTML/CSS/JS и логическому мышлению."},
+        {date:"Май 2023 — Сентябрь 2023", role:"Оператор", org:"Yandex Taxi · Ташкент", desc:"Обрабатывал обращения водителей и пассажиров в условиях высокой нагрузки."}
+      ]},
+      projects:{ title:"Проекты", items:[
+        {tag:"Институциональный сайт", name:"Сайт школы", desc:"Сайт школы с JWT-аутентификацией и полноценной админ-панелью.", stack:["React","TypeScript","Node.js","MongoDB","JWT"], url:"https://16.maktab16.uz"},
+        {tag:"Социальная платформа", name:"Соцсеть / блог", desc:"Платформа с регистрацией, постами и комментариями.", stack:["React","Vite","Tailwind CSS","Node.js","MongoDB Atlas"], url:"https://baza.maktab16.uz"},
+        {tag:"Маркетплейс", name:"Маркетплейс авто", desc:"Площадка объявлений об автомобилях с поиском и фильтрацией.", stack:["React","Node.js","Express","MongoDB"], url:"https://carpro.maktab16.uz"},
+        {tag:"Утилита", name:"Приложение погоды", desc:"Приложение погоды на основе Open-Meteo API.", stack:["React","Bootstrap","Open-Meteo API"], url:"https://weather-uz-foryou.netlify.app"},
+        {tag:"Утилита", name:"Время намаза", desc:"Приложение времени намаза на основе Aladhan API.", stack:["React","Aladhan API"], url:"https://nomoz-vaqtlar.netlify.app"}
+      ]},
+      education:{ title:"Образование", items:[
+        {date:"2021 — 2028", degree:"Бакалавриат, Информационные системы и технологии (вечернее)", org:"Национальный университет Узбекистана"},
+        {date:"Завершено", degree:"Курс React.js", org:"Mohirdev · Онлайн"}
+      ]},
+      contact:{ title:"Контакты", desc:"Есть проект или вакансия в команде? Буду рад обсудить.", fields:[
+        {label:"Email", value:"safarovyusuf2003@gmail.com", href:"mailto:safarovyusuf2003@gmail.com"},
+        {label:"Телефон", value:"+998 99 289 67 44", href:"tel:+998992896744"},
+        {label:"Telegram", value:"@Safarov_000", href:"https://t.me/Safarov_000"},
+        {label:"GitHub", value:"github.com/SafarovYusuf", href:"https://github.com/SafarovYusuf"},
+        {label:"LinkedIn", value:"linkedin.com/in/yusuf-yusuf-uz", href:"https://linkedin.com/in/yusuf-yusuf-uz"}
+      ]},
+      footer:"Разработано Юсуфом Сафаровым · Ташкент, Узбекистан",
+      misc:{ menu:"Меню", theme:"Переключить тему", skip:"Перейти к содержимому", scroll:"Листайте", viewLive:"Смотреть ↗", copied:"Скопировано", top:"Наверх" }
+    },
+    ar: {
+      meta:{ title:"يوسف صفروف" },
+      nav:{ about:"نبذة", stack:"المهارات", timeline:"الخبرة", projects:"المشاريع", education:"التعليم", contact:"التواصل" },
+      hero:{
+        label:"الملف الشخصي", role:"مطوّر واجهات أمامية",
+        tagline:"أحوّل الأفكار إلى تطبيقات ويب سريعة وجاهزة للإنتاج باستخدام React وNode.",
+        ctaPrimary:"عرض المشاريع", ctaSecondary:"تواصل معي",
+        fields:[
+          {label:"الموقع", value:"طشقند، أوزبكستان"},
+          {label:"الحالة", value:"متاح للعمل الحر"},
+          {label:"التقنيات", value:"React · Node.js · MongoDB"},
+          {label:"الإنجاز", value:"5 تطبيقات منشورة"}
+        ]
+      },
+      about:{ title:"نبذة عني", body:"أنا مطوّر واجهات أمامية قمت بشكل مستقل ببناء ونشر خمسة تطبيقات إنتاجية كاملة باستخدام React.js وNode.js، منها موقع مدرسة ومنصة اجتماعية وسوق لإعلانات السيارات. أدرس حاليًا نظم وتقنية المعلومات (الدراسة المسائية) في جامعة أوزبكستان الوطنية، وأتممت دورة React.js في منصة Mohirdev. لدي خبرة عملية في دمج تقنيات MERN وإعداد الخوادم (Linux وNginx وPM2)." },
+      stack:{ title:"المهارات", categories:[
+        {name:"الواجهة الأمامية", items:["HTML","CSS3","JavaScript","TypeScript","React.js","Tailwind CSS","Bootstrap"]},
+        {name:"الواجهة الخلفية", items:["Node.js","Express.js","REST API"]},
+        {name:"قواعد البيانات", items:["MongoDB","MongoDB Atlas"]},
+        {name:"الأدوات / DevOps", items:["Git / GitHub","VS Code","Postman","Swagger","Figma","Linux Server","PM2","Nginx"]},
+        {name:"اللغات", items:["الأوزبكية — اللغة الأم","الإنجليزية — B1 (متوسط)","الروسية — A2 (مبتدئ)"]}
+      ]},
+      timeline:{ title:"الخبرة العملية", items:[
+        {date:"مايو 2026 — حتى الآن", role:"مطوّر واجهات أمامية (عمل حر)", org:"مشاريع شخصية · طشقند", desc:"طوّرت ونشرت بشكل مستقل 5 تطبيقات MERN كاملة في بيئة الإنتاج."},
+        {date:"سبتمبر 2024 — ديسمبر 2024", role:"معلّم معلوماتية", org:"مدرسة خاصة · طشقند", desc:"درّست الطلاب أساسيات الحوسبة وHTML/CSS/JS والتفكير المنطقي."},
+        {date:"مايو 2023 — سبتمبر 2023", role:"موظف عمليات", org:"Yandex Taxi · طشقند", desc:"تعاملت مع تواصل السائقين والركاب في بيئة عمل عالية الضغط."}
+      ]},
+      projects:{ title:"أعمال مختارة", items:[
+        {tag:"موقع مؤسسي", name:"موقع المدرسة", desc:"موقع مدرسي بمصادقة JWT ولوحة تحكم إدارية كاملة.", stack:["React","TypeScript","Node.js","MongoDB","JWT"], url:"https://16.maktab16.uz"},
+        {tag:"منصة اجتماعية", name:"منصة اجتماعية / مدونة", desc:"منصة تشمل التسجيل والمنشورات والتعليقات.", stack:["React","Vite","Tailwind CSS","Node.js","MongoDB Atlas"], url:"https://baza.maktab16.uz"},
+        {tag:"سوق", name:"سوق إعلانات السيارات", desc:"سوق لإعلانات السيارات مع بحث وتصفية وترتيب.", stack:["React","Node.js","Express","MongoDB"], url:"https://carpro.maktab16.uz"},
+        {tag:"أداة", name:"تطبيق الطقس", desc:"تطبيق طقس مبني على واجهة Open-Meteo API.", stack:["React","Bootstrap","Open-Meteo API"], url:"https://weather-uz-foryou.netlify.app"},
+        {tag:"أداة", name:"تطبيق مواقيت الصلاة", desc:"تطبيق مواقيت الصلاة مبني على واجهة Aladhan API.", stack:["React","Aladhan API"], url:"https://nomoz-vaqtlar.netlify.app"}
+      ]},
+      education:{ title:"التعليم", items:[
+        {date:"2021 — 2028", degree:"بكالوريوس، نظم وتقنية المعلومات (دراسة مسائية)", org:"جامعة أوزبكستان الوطنية"},
+        {date:"مكتملة", degree:"دورة React.js", org:"Mohirdev · عبر الإنترنت"}
+      ]},
+      contact:{ title:"التواصل", desc:"لديك مشروع أو فرصة في فريقك؟ يسعدني التواصل.", fields:[
+        {label:"البريد الإلكتروني", value:"safarovyusuf2003@gmail.com", href:"mailto:safarovyusuf2003@gmail.com"},
+        {label:"الهاتف", value:"+998 99 289 67 44", href:"tel:+998992896744"},
+        {label:"تيليجرام", value:"@Safarov_000", href:"https://t.me/Safarov_000"},
+        {label:"GitHub", value:"github.com/SafarovYusuf", href:"https://github.com/SafarovYusuf"},
+        {label:"LinkedIn", value:"linkedin.com/in/yusuf-yusuf-uz", href:"https://linkedin.com/in/yusuf-yusuf-uz"}
+      ]},
+      footer:"صمّمه وبرمجه يوسف صفروف · طشقند، أوزبكستان",
+      misc:{ menu:"القائمة", theme:"تبديل المظهر", skip:"تخطَّ إلى المحتوى", scroll:"مرر لأسفل", viewLive:"عرض ↗", copied:"تم النسخ", top:"للأعلى" }
+    }
+  };
+
+  var sheetNav = [
+    {key:"about", href:"#about"}, {key:"stack", href:"#stack"}, {key:"timeline", href:"#timeline"},
+    {key:"projects", href:"#projects"}, {key:"education", href:"#education"}, {key:"contact", href:"#contact"}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function render(lang){
+    var c = content[lang] || content.uz;
+    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.title = c.meta.title;
+
+    var navHtml = sheetNav.map(function(n){ return '<a href="'+n.href+'" data-key="'+n.key+'">'+c.nav[n.key]+'</a>'; }).join('');
+    $('navLinks').innerHTML = navHtml;
+    $('mobileNav').innerHTML = navHtml;
+
+    $('heroLabel').textContent = c.hero.label;
+    $('heroRole').textContent = c.hero.role;
+    $('heroTagline').textContent = c.hero.tagline;
+    $('ctaPrimary').textContent = c.hero.ctaPrimary;
+    $('ctaSecondary').textContent = c.hero.ctaSecondary;
+    $('heroFields').innerHTML = c.hero.fields.map(function(f){
+      return '<div class="tb-field"><span class="tb-label">'+f.label+'</span><span class="tb-value">'+f.value+'</span></div>';
+    }).join('');
+    $('scrollLabel').textContent = c.misc.scroll;
+
+    $('aboutLabel').textContent = c.about.title;
+    $('aboutTitle').textContent = c.about.title;
+    $('aboutBody').textContent = c.about.body;
+
+    $('stackLabel').textContent = c.stack.title;
+    $('stackTitle').textContent = c.stack.title;
+    $('stackGrid').innerHTML = c.stack.categories.map(function(cat){
+      return '<div class="stack-card"><h3>'+cat.name+'</h3><ul>'+cat.items.map(function(i){ return '<li>'+i+'</li>'; }).join('')+'</ul></div>';
+    }).join('');
+
+    $('timelineLabel').textContent = c.timeline.title;
+    $('timelineTitle').textContent = c.timeline.title;
+    $('timelineList').innerHTML = c.timeline.items.map(function(it){
+      return '<div class="tl-item"><div class="tl-date mono num">'+it.date+'</div><div><h3 class="tl-role">'+it.role+'</h3><p class="tl-org">'+it.org+'</p><p class="tl-desc">'+it.desc+'</p></div></div>';
+    }).join('');
+
+    $('projectsLabel').textContent = c.projects.title;
+    $('projectsTitle').textContent = c.projects.title;
+    $('projectsGrid').innerHTML = c.projects.items.map(function(p){
+      return '<article class="project-card"><span class="tag">'+p.tag+'</span><h3>'+p.name+'</h3><p>'+p.desc+'</p>'
+        +'<div class="stack-tags">'+p.stack.map(function(s){ return '<span>'+s+'</span>'; }).join('')+'</div>'
+        +'<a class="live-link" href="'+p.url+'" target="_blank" rel="noopener noreferrer">'+c.misc.viewLive+'</a></article>';
+    }).join('');
+
+    $('educationLabel').textContent = c.education.title;
+    $('educationTitle').textContent = c.education.title;
+    $('educationList').innerHTML = c.education.items.map(function(e){
+      return '<div class="edu-item"><div class="edu-date mono num">'+e.date+'</div><div><h3>'+e.degree+'</h3><p>'+e.org+'</p></div></div>';
+    }).join('');
+
+    $('contactLabel').textContent = c.contact.title;
+    $('contactTitle').textContent = c.contact.title;
+    $('contactDesc').textContent = c.contact.desc;
+    $('contactFields').innerHTML = c.contact.fields.map(function(f){
+      var external = f.href.indexOf('http') === 0;
+      return '<a class="contact-field" data-copy="'+f.value+'" href="'+f.href+'"'+(external?' target="_blank" rel="noopener noreferrer"':'')+'><span class="tb-label">'+f.label+'</span><span class="tb-value">'+f.value+'</span></a>';
+    }).join('');
+
+    $('footerText').textContent = c.footer;
+    $('themeToggle').setAttribute('aria-label', c.misc.theme);
+    $('menuToggle').setAttribute('aria-label', c.misc.menu);
+    $('skipLink').textContent = c.misc.skip;
+    $('backTopLabel').textContent = c.misc.top;
+
+    document.querySelectorAll('.lang-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.lang === lang); });
+    bindNavHighlight();
+    bindCopy(c.misc.copied);
+  }
+
+  /* ================= theme ================= */
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    try{ localStorage.setItem('sy-theme', t); }catch(e){}
+  }
+  $('themeToggle').addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ================= language ================= */
+  var currentLang = 'uz';
+  try{ currentLang = localStorage.getItem('sy-lang') || 'uz'; }catch(e){}
+  document.querySelectorAll('.lang-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      currentLang = btn.dataset.lang;
+      try{ localStorage.setItem('sy-lang', currentLang); }catch(e){}
+      render(currentLang);
+      closeMobileNav();
+    });
+  });
+
+  /* ================= mobile nav ================= */
+  var mobileNav = $('mobileNav');
+  var menuToggle = $('menuToggle');
+  function closeMobileNav(){ mobileNav.classList.remove('open'); menuToggle.setAttribute('aria-expanded','false'); }
+  menuToggle.addEventListener('click', function(){
+    var open = mobileNav.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(open));
+  });
+  mobileNav.addEventListener('click', function(e){ if (e.target.tagName === 'A') closeMobileNav(); });
+
+  /* ================= nav highlight on scroll ================= */
+  var navObserver = null;
+  function bindNavHighlight(){
+    if (navObserver) navObserver.disconnect();
+    var links = document.querySelectorAll('.nav-links a, .mobile-nav a');
+    var sections = sheetNav.map(function(n){ return document.getElementById(n.key); }).filter(Boolean);
+    navObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          var key = entry.target.id;
+          links.forEach(function(l){ l.classList.toggle('active', l.dataset.key === key); });
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(function(s){ navObserver.observe(s); });
+  }
+
+  /* ================= reveal on scroll ================= */
+  var revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting){ entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.sheet').forEach(function(s){ revealObserver.observe(s); });
+
+  /* ================= copy to clipboard ================= */
+  var toast = $('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+  }
+  function bindCopy(copiedLabel){
+    document.querySelectorAll('.contact-field').forEach(function(field){
+      field.addEventListener('click', function(e){
+        var isEmailOrPhone = field.getAttribute('href').indexOf('mailto:') === 0 || field.getAttribute('href').indexOf('tel:') === 0;
+        if (!isEmailOrPhone) return;
+        e.preventDefault();
+        var val = field.dataset.copy;
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(val).then(function(){ showToast(copiedLabel); }).catch(function(){});
+        }
+      });
+    });
+  }
+
+  /* ================= back to top ================= */
+  var backTop = $('backTop');
+  window.addEventListener('scroll', function(){
+    backTop.classList.toggle('show', window.scrollY > 700);
+  }, { passive: true });
+  backTop.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); });
+
+  /* ================= hero canvas: drafting-lamp grid ================= */
+  (function(){
+    var canvas = $('heroCanvas');
+    var ctx = canvas.getContext('2d');
+    var w, h, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var mouse = { x: 0, y: 0 };
+    var target = { x: 0, y: 0 };
+
+    function resize(){
+      var rect = canvas.parentElement.getBoundingClientRect();
+      w = rect.width; h = rect.height;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      target.x = w * 0.7; target.y = h * 0.3; mouse.x = target.x; mouse.y = target.y;
+    }
+    function getAccent(){
+      return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0d7490';
+    }
+    function draw(){
+      ctx.clearRect(0, 0, w, h);
+      var grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, Math.max(w, h) * 0.55);
+      var accent = getAccent();
+      grad.addColorStop(0, hexToRgba(accent, 0.16));
+      grad.addColorStop(1, hexToRgba(accent, 0));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+    function hexToRgba(hex, a){
+      hex = hex.replace('#','');
+      if (hex.length === 3) hex = hex.split('').map(function(c){ return c+c; }).join('');
+      var r = parseInt(hex.substring(0,2),16), g = parseInt(hex.substring(2,4),16), b = parseInt(hex.substring(4,6),16);
+      if (isNaN(r)) return 'rgba(13,116,144,'+a+')';
+      return 'rgba('+r+','+g+','+b+','+a+')';
+    }
+    function loop(){
+      mouse.x += (target.x - mouse.x) * 0.06;
+      mouse.y += (target.y - mouse.y) * 0.06;
+      draw();
+      requestAnimationFrame(loop);
+    }
+    window.addEventListener('resize', resize);
+    canvas.parentElement.addEventListener('mousemove', function(e){
+      var rect = canvas.parentElement.getBoundingClientRect();
+      target.x = e.clientX - rect.left; target.y = e.clientY - rect.top;
+    });
+    resize();
+    if (!reduceMotion){ requestAnimationFrame(loop); } else { draw(); }
+  })();
+
+  $('year').textContent = new Date().getFullYear();
+  render(currentLang);
+})();
+</script>
